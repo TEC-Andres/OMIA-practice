@@ -5,6 +5,7 @@ import { db } from "~/server/db";
 import { getExam, totalPoints } from "~/server/exams";
 import { requireAdmin } from "~/server/viewer";
 import { EVENT_LABELS, mmss, SUSPICIOUS, timeAwayMs } from "../../activity";
+import { AnswerList } from "../../answer-list";
 import { AutoRefresh } from "../../auto-refresh";
 
 const TZ = "America/Mexico_City";
@@ -86,6 +87,13 @@ export default async function AdminAttemptPage({ params }: { params: Promise<{ a
           );
         })}
       </ol>
+
+      <details className="mb-8">
+        <summary className="cursor-pointer text-brand hover:underline">Ver el examen del alumno con las respuestas correctas</summary>
+        <div className="mt-4">
+          <AnswerList questions={exam.questions} chosen={answers} />
+        </div>
+      </details>
 
       <h2 className="mb-2 text-xl">Registro de actividad</h2>
       <p className="mb-2 text-sm text-muted">

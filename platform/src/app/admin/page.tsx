@@ -1,10 +1,12 @@
+import { revalidatePath } from "next/cache";
 import Link from "next/link";
 
 import { CanvasShell } from "~/app/_components/canvas-shell";
 import { db } from "~/server/db";
-import { getExam, totalPoints } from "~/server/exams";
+import { exams, getExam, totalPoints } from "~/server/exams";
 import { requireAdmin } from "~/server/viewer";
 import { AutoRefresh } from "./auto-refresh";
+import { ConfirmSubmit } from "./confirm-submit";
 
 const fmt = (d: Date) =>
   d.toLocaleString("es-MX", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "America/Mexico_City" });
@@ -26,6 +28,30 @@ export default async function AdminPage() {
       <AutoRefresh seconds={15} />
       <h1 className="mb-1 text-3xl font-light">Progreso de estudiantes</h1>
       <p className="mb-4 text-sm text-muted">Se actualiza cada 15 segundos. «En línea» = la página del examen respondió en los últimos 70 s.</p>
+
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded border border-line bg-soft px-4 py-3">
+        <ul className="flex flex-wrap gap-4">
+          {exams.map((e) => (
+            <li key={e.id}>
+              <Link href={`/admin/exams/${e.id}`} className="text-brand hover:underline">
+                Ver «{e.title}» con respuestas correctas
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <form
+          action={async () => {
+            "use server";
+            await requireAdmin();
+            await db.attempt.deleteMany({}); // events cascade; users and logins are kept
+            revalidatePath("/admin");
+          }}
+        >
+          <ConfirmSubmit message="¿Borrar TODOS los intentos y registros de actividad de todos los alumnos? Esto no se puede deshacer.">
+            Reiniciar: borrar todos los intentos
+          </ConfirmSubmit>
+        </form>
+      </div>
 
       {attempts.length === 0 ? (
         <p className="rounded border border-line bg-soft px-4 py-3">Todavía nadie ha iniciado un examen.</p>
