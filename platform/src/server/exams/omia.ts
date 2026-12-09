@@ -12,6 +12,7 @@ export const omiaExam: Exam = {
     "Tus respuestas se guardan automáticamente mientras contestas.",
     "Tienes 3 intentos en total por cuenta de Google. Se conserva la calificación más alta.",
     "Al terminar tu último intento podrás ver las respuestas correctas.",
+    "Durante el examen se registra tu actividad en esta página: salir de la pestaña o ventana, copiar y pegar, y cambios de respuesta.",
   ],
   timeLimitMin: 75,
   questions: [

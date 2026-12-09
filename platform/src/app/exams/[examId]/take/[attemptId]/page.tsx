@@ -23,7 +23,7 @@ export default async function TakePage({ params }: { params: Promise<{ examId: s
         attemptId={attemptId}
         title={data.exam.title}
         number={data.number}
-        startedLabel={startedAt.toLocaleString("es-MX", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}
+        startedLabel={startedAt.toLocaleString("es-MX", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "America/Mexico_City" })}
         instructions={data.exam.instructions}
         questions={data.questions}
         initialAnswers={data.answers}

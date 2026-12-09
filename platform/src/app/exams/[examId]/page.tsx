@@ -1,12 +1,12 @@
 import Link from "next/link";
 
-import { CanvasShell, SignInPrompt } from "~/app/_components/canvas-shell";
+import { CanvasShell } from "~/app/_components/canvas-shell";
 import { auth } from "~/server/auth";
 import { api } from "~/trpc/server";
 import { StartButton } from "./start-button";
 
 const fmt = (d: Date) =>
-  d.toLocaleString("es-MX", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+  d.toLocaleString("es-MX", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "America/Mexico_City" });
 const minutes = (a: Date, b: Date) => Math.max(1, Math.round((b.getTime() - a.getTime()) / 60_000));
 
 export default async function ExamPage({ params }: { params: Promise<{ examId: string }> }) {
@@ -16,14 +16,7 @@ export default async function ExamPage({ params }: { params: Promise<{ examId: s
   if (!meta) return <CanvasShell crumbs={[{ label: "Exámenes", href: "/" }]}>Examen no encontrado.</CanvasShell>;
 
   const crumbs = [{ label: "OMIA 2027", href: "/" }, { label: "Exámenes", href: "/" }, { label: meta.title }];
-  if (!session?.user) {
-    return (
-      <CanvasShell crumbs={crumbs}>
-        <h1 className="mb-4 text-3xl font-light">{meta.title}</h1>
-        <SignInPrompt redirectTo={`/exams/${examId}`} />
-      </CanvasShell>
-    );
-  }
+  if (!session?.user) return <CanvasShell crumbs={crumbs}>{null}</CanvasShell>; // shell shows the sign-in screen
 
   const exam = await api.exam.get({ examId });
   const done = exam.attempts.filter((a) => a.submittedAt);

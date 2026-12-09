@@ -75,7 +75,21 @@ model Attempt {
     score       Float?
     startedAt   DateTime  @default(now())
     submittedAt DateTime?
+    lastSeenAt  DateTime? // heartbeat from the open exam page
     user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+    events      AttemptEvent[]
 
     @@unique([userId, examId, number])
+}
+
+// Activity log of an attempt (tab switches, copy/paste, answers...), shown to admins.
+model AttemptEvent {
+    id        String   @id @default(cuid())
+    attemptId String
+    type      String
+    detail    String?
+    at        DateTime @default(now())
+    attempt   Attempt  @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+
+    @@index([attemptId, at])
 }

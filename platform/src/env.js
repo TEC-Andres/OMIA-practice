@@ -15,6 +15,7 @@ export const env = createEnv({
     AUTH_GOOGLE_SECRET: z.string(),
     OMIA_EXAMS_VERCEL_DATABASE_URL: z.string().url(),
     OMIA_EXAMS_VERCEL_DATABASE_URL_POOLED: z.string().url(),
+    ADMIN_EMAILS: z.string().default(""), // comma-separated Google emails with admin access
     NODE_ENV: z
       .enum(["development", "test", "production"])
       .default("development"),
@@ -39,6 +40,7 @@ export const env = createEnv({
     AUTH_GOOGLE_SECRET: process.env.AUTH_GOOGLE_SECRET,
     OMIA_EXAMS_VERCEL_DATABASE_URL: process.env.OMIA_EXAMS_VERCEL_DATABASE_URL,
     OMIA_EXAMS_VERCEL_DATABASE_URL_POOLED: process.env.OMIA_EXAMS_VERCEL_DATABASE_URL_POOLED,
+    ADMIN_EMAILS: process.env.ADMIN_EMAILS,
     NODE_ENV: process.env.NODE_ENV,
   },
   /**

@@ -21,7 +21,7 @@ export default async function ResultPage({ params }: { params: Promise<{ examId:
       <p className="text-[15px]">
         <b>Calificación de este intento: {r.score} de {r.exam.points}</b>
         <br />
-        Enviado el {r.submittedAt!.toLocaleString("es-MX", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}
+        Enviado el {r.submittedAt!.toLocaleString("es-MX", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "America/Mexico_City" })}
         <br />
         Este intento tomó {mins} minutos.
       </p>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { api, type RouterOutputs } from "~/trpc/react";
 
@@ -39,6 +39,43 @@ export function QuizTaker(props: {
     onSuccess: () => router.push(`/exams/${examId}/attempts/${attemptId}`),
   });
 
+  // Activity log for the admin view. sendBeacon still delivers when the tab closes.
+  const log = useCallback(
+    (type: string, detail?: string) =>
+      navigator.sendBeacon("/api/attempt-events", JSON.stringify({ attemptId, type, detail })),
+    [attemptId],
+  );
+
+  useEffect(() => {
+    log("open");
+    const clip = (e: ClipboardEvent) =>
+      (e.type === "paste" ? e.clipboardData?.getData("text") : window.getSelection()?.toString())?.slice(0, 200);
+    const handlers: [string, (e: Event) => void][] = [
+      ["blur", () => log("blur")],
+      ["focus", () => log("focus")],
+      ["copy", (e) => log("copy", clip(e as ClipboardEvent))],
+      ["cut", (e) => log("cut", clip(e as ClipboardEvent))],
+      ["paste", (e) => log("paste", clip(e as ClipboardEvent))],
+      ["contextmenu", () => log("contextmenu")],
+      ["keydown", (e) => {
+        const k = e as KeyboardEvent;
+        if ((k.ctrlKey || k.metaKey) && k.key.toLowerCase() === "f") log("find");
+      }],
+      ["pagehide", () => log("leave")],
+      ["offline", () => log("offline")],
+      ["online", () => log("online")],
+    ];
+    for (const [t, f] of handlers) window.addEventListener(t, f);
+    const onVisibility = () => log(document.hidden ? "hidden" : "visible");
+    document.addEventListener("visibilitychange", onVisibility);
+    const heartbeat = setInterval(() => log("heartbeat"), 30_000);
+    return () => {
+      for (const [t, f] of handlers) window.removeEventListener(t, f);
+      document.removeEventListener("visibilitychange", onVisibility);
+      clearInterval(heartbeat);
+    };
+  }, [log]);
+
   useEffect(() => {
     const tick = () => setLeft(props.deadline - Date.now());
     tick();
@@ -55,15 +92,18 @@ export function QuizTaker(props: {
     const next = { ...answers, [qid]: i };
     setAnswers(next);
     save.mutate({ attemptId, answers: next });
+    log("answer", `Pregunta ${questions.findIndex((q) => q.id === qid) + 1}: opción ${String.fromCharCode(65 + i)}`);
   };
 
-  const toggleFlag = (qid: string) =>
+  const toggleFlag = (qid: string) => {
+    log("flag", `Pregunta ${questions.findIndex((q) => q.id === qid) + 1}`);
     setFlags((f) => {
       const n = new Set(f);
       if (n.has(qid)) n.delete(qid);
       else n.add(qid);
       return n;
     });
+  };
 
   const onSubmit = () => {
     const missing = questions.filter((q) => answers[q.id] === undefined).length;

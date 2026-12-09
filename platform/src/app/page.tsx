@@ -1,9 +1,12 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 
 import { CanvasShell } from "~/app/_components/canvas-shell";
+import { getViewer } from "~/server/viewer";
 import { api } from "~/trpc/server";
 
 export default async function Home() {
+  if ((await getViewer()).view === "admin") redirect("/admin");
   const exams = await api.exam.list();
 
   return (

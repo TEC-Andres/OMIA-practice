@@ -28,3 +28,9 @@ Copy `src/server/exams/omia.ts`, edit the questions (`answer` = index of the cor
 ## Deploying on Vercel
 
 The `vercel-build` script runs `prisma migrate deploy` before `next build`, so schema changes ship with each deploy. After changing `schema.prisma`, create a migration with `npm run db:generate` and commit it.
+
+## Admin view
+
+Accounts listed in `ADMIN_EMAILS` (comma-separated) get **/admin**: every attempt with live progress (answered count, score, online status) and a per-attempt activity log. Use the switch at the bottom of the left menu to browse the site as a student.
+
+The exam page records only what happens in that page: leaving the window or tab, copy/cut/paste (with the text), right-click, Ctrl/Cmd+F, closing the page, going offline, and each answer. Browsers don't let a page see searches in other tabs or apps. Students are told about the logging in the exam instructions.

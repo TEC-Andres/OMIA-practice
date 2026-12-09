@@ -40,13 +40,14 @@ async function closeExpired(db: PrismaClient, userId: string, exam: Exam) {
     where: { userId, examId: exam.id, submittedAt: null },
   });
   for (const a of open.filter((a) => pastGrace(exam, a.startedAt))) {
-    await db.attempt.updateMany({
+    const { count } = await db.attempt.updateMany({
       where: { id: a.id, submittedAt: null },
       data: {
         submittedAt: deadlineOf(exam, a.startedAt),
         score: grade(exam, parseAnswers(a.answers)),
       },
     });
+    if (count) await db.attemptEvent.create({ data: { attemptId: a.id, type: "expired", at: deadlineOf(exam, a.startedAt) } });
   }
 }
 
@@ -84,7 +85,7 @@ export const examRouter = createTRPCRouter({
     }
     try {
       const a = await ctx.db.attempt.create({
-        data: { userId, examId: exam.id, number: attempts.length + 1 },
+        data: { userId, examId: exam.id, number: attempts.length + 1, events: { create: { type: "start" } } },
       });
       return { attemptId: a.id };
     } catch (e) {
@@ -130,7 +131,7 @@ export const examRouter = createTRPCRouter({
       // Late submit: grade only what was saved before the deadline.
       const late = pastGrace(exam, attempt.startedAt);
       const answers = late ? parseAnswers(attempt.answers) : input.answers;
-      await ctx.db.attempt.updateMany({
+      const { count } = await ctx.db.attempt.updateMany({
         where: { id: attempt.id, submittedAt: null },
         data: {
           answers: JSON.stringify(answers),
@@ -138,6 +139,7 @@ export const examRouter = createTRPCRouter({
           submittedAt: late ? deadlineOf(exam, attempt.startedAt) : new Date(),
         },
       });
+      if (count) await ctx.db.attemptEvent.create({ data: { attemptId: attempt.id, type: late ? "late-submit" : "submit" } });
       return { attemptId: attempt.id };
     }),
 
