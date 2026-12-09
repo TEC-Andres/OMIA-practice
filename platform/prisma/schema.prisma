@@ -12,7 +12,9 @@ datasource db {
     // Further reading:
     // https://next-auth.js.org/adapters/prisma#create-the-prisma-schema
     // https://www.prisma.io/docs/reference/api-reference/prisma-schema-reference#string
-    url      = env("DATABASE_URL")
+    // Prisma Postgres on Vercel (connected with prefix OMIA_EXAMS_VERCEL): pooled URL for the app (serverless), direct URL for db push/migrate.
+    url       = env("OMIA_EXAMS_VERCEL_DATABASE_URL_POOLED")
+    directUrl = env("OMIA_EXAMS_VERCEL_DATABASE_URL")
 }
 
 // Necessary for Next auth
